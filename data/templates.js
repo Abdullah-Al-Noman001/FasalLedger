@@ -1,9 +1,7 @@
 /* FasalLedger — data/templates.js
  * Indicative crop starter templates. NOT official recommendations.
- * Every value here is a starting point only: the farmer is expected to
- * edit it inside the app and verify doses/costs with the local DAE
- * (Department of Agricultural Extension) / agriculture officer.
- * Loaded as a plain script so the app also works from file:// with no build step.
+ * Every value is a starting point: edit in-app and verify with local
+ * DAE (Department of Agricultural Extension) / agriculture officer.
  */
 (function (global) {
   'use strict';
@@ -11,7 +9,7 @@
   const crops = [
     {
       key: 'rice_aman',
-      name: { bn: 'আমন ধান', en: 'Aman rice' },
+      name: { bn: 'আমন ধান', en: 'Aman Rice' },
       season: 'aman',
       indicative: {
         costPerBigha: { seed: 800, fertilizer: 3200, irrigation: 800, labor: 5000, other: 1500 },
@@ -22,7 +20,7 @@
     },
     {
       key: 'rice_boro',
-      name: { bn: 'বোরো ধান', en: 'Boro rice' },
+      name: { bn: 'বোরো ধান', en: 'Boro Rice' },
       season: 'boro',
       indicative: {
         costPerBigha: { seed: 900, fertilizer: 4000, irrigation: 3500, labor: 6000, other: 1800 },
@@ -33,7 +31,7 @@
     },
     {
       key: 'rice_aus',
-      name: { bn: 'আউস ধান', en: 'Aus rice' },
+      name: { bn: 'আউশ ধান', en: 'Aus Rice' },
       season: 'aus',
       indicative: {
         costPerBigha: { seed: 700, fertilizer: 2800, irrigation: 1500, labor: 4000, other: 1200 },
@@ -99,8 +97,6 @@
     }
   ];
 
-  /* Indicative market prices (BDT per kg) used by the fertilizer helper.
-   * User-editable and persisted in settings; shown with a "verify locally" label. */
   const defaultFertPrices = { urea: 22, tsp: 28, mop: 19 };
 
   global.Templates = { crops, defaultFertPrices };

@@ -136,7 +136,6 @@ p { margin: 0 0 0.6em; } ul { margin: 0; padding: 0; list-style: none; }
 @media (max-width: 400px) { .tool-grid { grid-template-columns: 1fr; } }
 .disclaimer { color: var(--muted); font-size: .82rem; border-top: 1px solid var(--hairline); margin-top: 12px; padding-top: 10px; }
 .about { color: var(--muted); font-size: .88rem; }
-.tool-link { display: block; margin: 10px 0 0; color: var(--primary); font-weight: 600; font-size: .85rem; text-decoration: underline; }
 
 /* ---------- field map/result ---------- */
 .field-map { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 14px; }
@@ -208,7 +207,6 @@ input[type="range"]{width:100%;min-height:44px;accent-color:var(--primary);backg
 .ps-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;} .ps-meta{margin:8px 0;} .ps-result{border:2px solid var(--ink);padding:10px;margin:10px 0;} .ps-bignum{font-size:1.8rem;font-weight:700;} .ps-bignum.pos{color:var(--profit);} .ps-bignum.neg{color:var(--loss);} .ps-foot{margin-top:14px;border-top:1px solid var(--hairline);padding-top:8px;font-size:.78rem;color:var(--muted);}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
 @media (max-width:380px){.brand__tag{display:none;}.stat-row{grid-template-columns:1fr 1fr;}.wi-ctrl{grid-template-columns:56px 1fr 52px;}}
-.tests{max-width:760px;margin:0 auto;padding:16px 14px 40px;} .tests__desc{color:var(--muted);font-size:.9rem;margin-bottom:12px;} .tests__summary{font-weight:700;font-size:1.05rem;margin:10px 0;} .tests__summary.pos{color:var(--profit);} .tests__summary.neg{color:var(--loss);} table.tests-table{width:100%;border-collapse:collapse;font-size:.85rem;} table.tests-table th{text-align:left;color:var(--muted);font-size:.75rem;padding:6px 8px;border-bottom:2px solid var(--hairline);} table.tests-table td{border-bottom:1px solid var(--hairline);padding:7px 8px;vertical-align:top;} table.tests-table td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;} .pass-chip{color:var(--profit);font-weight:700;} .fail-chip{color:var(--loss);font-weight:700;}
 
 
 /* ---------- missing/compat ---------- */

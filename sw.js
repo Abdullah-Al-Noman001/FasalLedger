@@ -5,7 +5,7 @@
  * Google Fonts requests are runtime-cached too (graceful: system-font
  * fallback still works if never cached).
  */
-const CACHE = 'fasalledger-v7';
+const CACHE = 'fasalledger-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -17,9 +17,7 @@ const ASSETS = [
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
-  './icons/icon-512.png',
-  './tests.html',
-  './tests.js'
+  './icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {

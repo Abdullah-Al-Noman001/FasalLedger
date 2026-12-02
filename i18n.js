@@ -241,7 +241,6 @@
     'report.export': 'JSON ব্যাকআপ নামান',
     'report.import': 'JSON ফিরিয়ে আনুন',
     'report.reset': 'নমুনা ডাটায় ফিরে যান',
-    'report.testsLink': 'হিসাব পরীক্ষা (tests.html)',
 
     'credit.title': 'দাদন খাতা (ধার-কর্জ)',
     'credit.hint': 'ইনপুট কেনার ধার টাকা — কার কাছ থেকে, কত সুদে, কবে দিতে হবে, এখানে লিখুন। বাকি টাকা প্লটের হিসেবে জুড়ে যায়।',
@@ -577,7 +576,6 @@
     'report.export': 'Download JSON backup',
     'report.import': 'Restore from JSON',
     'report.reset': 'Reset to sample data',
-    'report.testsLink': 'Calculation tests (tests.html)',
 
     'credit.title': 'Dadon ledger (credit)',
     'credit.hint': 'Money borrowed for inputs — from whom, at what interest, due when. Outstanding is included in the plot summary.',
@@ -668,16 +666,6 @@
     'print.disclaimer': 'Fertilizer amounts and assumptions are indicative — verify with DAE / agriculture officer.',
     'print.appName': 'FasalLedger',
 
-    'tests.title': 'Calculation tests',
-    'tests.desc': 'These tests check the pure functions in calc.js. All green means the math is correct.',
-    'tests.pass': 'Pass',
-    'tests.fail': 'Fail',
-    'tests.total': '{p} of {n} passed',
-    'tests.rerun': 'Run again',
-    'tests.expected': 'Expected',
-    'tests.actual': 'Got',
-    'tests.dictParity': 'Translation keys match across both languages',
-    'tests.templates': 'Every crop template has all 5 cost categories and fertilizer doses'
   };
 
   var dict = { bn: bn, en: en };
