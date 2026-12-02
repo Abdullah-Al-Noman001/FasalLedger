@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>হিসাব পরীক্ষা</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="tests">
+    <h1 data-i18n="tests.title">হিসাব পরীক্ষা</h1>
+    <p class="tests__desc" data-i18n="tests.desc">নিচের পরীক্ষাগুলো calc.js-এর বিশুদ্ধ হিসাবগুলো যাচাই করে। সব সবুজ হলে হিসাব ঠিক আছে।</p>
+    <button id="rerun" class="btn btn--secondary" type="button" data-i18n="tests.rerun">আবার চালান</button>
+    <p id="summary" class="tests__summary" role="status" aria-live="polite"></p>
+    <table class="tests-table">
+      <caption class="sr-only" data-i18n="tests.title">হিসাব পরীক্ষা</caption>
+      <thead>
+        <tr>
+          <th scope="col" data-i18n="common.note">বিবরণ</th>
+          <th scope="col" data-i18n="tests.expected">প্রত্যাশিত</th>
+          <th scope="col" data-i18n="tests.actual">পেলাম</th>
+          <th scope="col" data-i18n="tests.pass">পাস</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="calc.js"></script>
+  <script src="data/templates.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>

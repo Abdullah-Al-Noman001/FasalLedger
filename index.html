@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ফসল খাতা — মাঠের হিসাব</title>
+  <meta name="description" content="কৃষকের মৌসুমের খরচ, ফলন ও লাভ-ক্ষতির হিসাব রাখার খাতা — বিঘা/শতক হিসাব, বাজেট, বিক্রি ও দাদন ট্র্যাক।">
+  <meta name="theme-color" id="themeColorMeta" content="#0D3B2E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('fasalledger.v3');
+        var st = raw ? JSON.parse(raw) : null;
+        var t = st && st.settings && st.settings.theme;
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        var dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var m = document.getElementById('themeColorMeta');
+        if (m) m.setAttribute('content', dark ? '#0F1613' : '#0D3B2E');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <a class="skip-link" href="#app" data-i18n="a11y.skip">মূল অংশে যান</a>
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22v-8"/>
+          <path d="M12 14c0-4.5-3.2-7-8-7 0 5 3.5 7 8 7Z"/>
+          <path d="M12 14c0-3.2 2.7-5.4 7-5.4 0 4-2.7 5.9-7 5.9Z"/>
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="brand__name" data-i18n="app.name">ফসল খাতা</span>
+        <span class="brand__tag" data-i18n="app.tagline">মাঠের হিসাব, হাতের মুঠোয়</span>
+      </span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn--ghost" id="langToggle" data-action="lang-toggle">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.8 3 2.8 15 0 18-2.8-3-2.8-15 0-18Z"/>
+        </svg>
+        <span id="langToggleLabel">English</span>
+      </button>
+      <button type="button" class="btn btn--ghost btn--icon" data-action="settings-open" data-i18n-aria-label="header.settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="app" class="app-shell">
+
+    <!-- TAB: PLOTS / FIELD MAP -->
+    <section id="view-plots" class="view" role="tabpanel" aria-labelledby="tab-plots">
+      <h2 class="view-title" data-i18n="plots.title">জমির নকশা</h2>
+      <p class="view-sub" data-i18n="plots.subtitle">টিলের আকার যত বড়, জমি তত বড়। হিসাব দেখতে টিলে চাপ দিন।</p>
+      <div id="plotStrip" class="plot-strip" aria-live="polite"></div>
+      <div id="plotField" class="field-map" role="group" aria-label="প্লট"></div>
+      <button type="button" class="btn btn--primary btn--block" data-action="plot-new" data-i18n="plots.add">নতুন প্লট যোগ করুন</button>
+      <div id="plotDetail" class="plot-detail"></div>
+    </section>
+
+    <!-- TAB: EXPENSES -->
+    <section id="view-expenses" class="view" role="tabpanel" aria-labelledby="tab-expenses" hidden>
+      <h2 class="view-title" data-i18n="exp.title">খরচের খাতা</h2>
+
+      <label class="picker">
+        <span class="picker__label" data-i18n="exp.plotPicker">কোন প্লটের খরচ?</span>
+        <select id="pickerExp" class="input select" data-action="picker-change"></select>
+      </label>
+
+      <div id="expStats" class="stat-row"></div>
+
+      <section class="panel" aria-labelledby="budgetTitle">
+        <h3 id="budgetTitle" data-i18n="budget.title">বাজেট বনাম খরচ</h3>
+        <p class="panel-hint" data-i18n="budget.hint">প্লট বানানোর সময় টেমপ্লেট থেকে বাজেট আসে; চাইলে এখানে বদলে সেভ করুন।</p>
+        <div id="budgetWarns" class="warn-list" role="alert"></div>
+        <div id="budgetBody"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="fertTitle">
+        <h3 id="fertTitle" data-i18n="fert.title">সারের হিসাব (সহায়ক)</h3>
+        <p class="panel-hint" data-i18n="fert.hint">ফসল আর জমির পরিমাণ দিলে নির্দেশক সারের পরিমাণ বের করে দেয়; দাম আপনার এলাকার মতো লিখুন।</p>
+        <div class="fert-form">
+          <label class="field">
+            <span class="field__label" data-i18n="fert.crop">ফসল</span>
+            <select id="fertCrop" class="input select"></select>
+          </label>
+          <label class="field">
+            <span class="field__label" data-i18n="fert.area">জমি (বিঘায়)</span>
+            <input id="fertArea" class="input" type="text" inputmode="decimal" value="১" autocomplete="off">
+          </label>
+          <div class="fert-prices">
+            <p class="fert-prices__label" data-i18n="fert.price">দাম (৳/কেজি)</p>
+            <label class="field field--sm">
+              <span class="field__label" data-i18n="fert.urea">ইউরিয়া</span>
+              <input id="fertPriceUrea" class="input" type="text" inputmode="decimal" autocomplete="off">
+            </label>
+            <label class="field field--sm">
+              <span class="field__label" data-i18n="fert.tsp">টিএসপি</span>
+              <input id="fertPriceTsp" class="input" type="text" inputmode="decimal" autocomplete="off">
+            </label>
+            <label class="field field--sm">
+              <span class="field__label" data-i18n="fert.mop">এমওপি</span>
+              <input id="fertPriceMop" class="input" type="text" inputmode="decimal" autocomplete="off">
+            </label>
+          </div>
+        </div>
+        <div id="fertResult"></div>
+        <button type="button" class="btn btn--secondary btn--block" data-action="fert-add" data-i18n="fert.add">এই সারের খরচ খাতায় যোগ করুন</button>
+        <p class="disclaimer" data-i18n="fert.disclaimer">এটা সরকারি নির্দেশিকা নয় — নির্দেশক ধারণা মাত্র। চূড়ান্ত সিদ্ধান্তের আগে উপজেলার কৃষি কর্মকর্তা / ডিএই-তে যাচাই করুন।</p>
+      </section>
+
+      <section class="panel" aria-labelledby="expListTitle">
+        <h3 id="expListTitle" data-i18n="exp.list.title">খরচের তালিকা</h3>
+        <div class="panel-actions">
+          <button type="button" class="btn btn--secondary" id="voiceBtn" data-action="voice-add" hidden>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <rect x="9.2" y="3" width="5.6" height="11" rx="2.8"/><path d="M6 12a6 6 0 0 0 12 0"/><path d="M12 18v3"/>
+            </svg>
+            <span data-i18n="voice.btn">ভয়েসে বলুন</span>
+          </button>
+          <button type="button" class="btn btn--primary" data-action="exp-add" data-i18n="exp.add">খরচ যোগ করুন</button>
+        </div>
+        <div id="expList" class="ledger"></div>
+      </section>
+    </section>
+
+    <!-- TAB: SALES -->
+    <section id="view-sales" class="view" role="tabpanel" aria-labelledby="tab-sales" hidden>
+      <h2 class="view-title" data-i18n="sales.title">ফসল বিক্রির হিসাব</h2>
+
+      <label class="picker">
+        <span class="picker__label" data-i18n="sales.plotPicker">কোন প্লটের বিক্রি?</span>
+        <select id="pickerSales" class="input select" data-action="picker-change"></select>
+      </label>
+
+      <section class="panel" aria-labelledby="expectTitle">
+        <h3 id="expectTitle" data-i18n="sales.expect.title">ফলন ও দামের ধারণা</h3>
+        <form id="expectForm" novalidate>
+          <div class="form-grid">
+            <label class="field">
+              <span class="field__label" data-i18n="sales.expect.yield">প্রতি বিঘায় ফলন (কেজি)</span>
+              <input id="expectYield" class="input" type="text" inputmode="decimal" autocomplete="off">
+            </label>
+            <label class="field">
+              <span class="field__label" data-i18n="sales.expect.price">দাম (৳/কেজি)</span>
+              <input id="expectPrice" class="input" type="text" inputmode="decimal" autocomplete="off">
+            </label>
+          </div>
+          <p class="panel-hint" data-i18n="sales.expect.hint">ধারণা বদলালে এখানে আপডেট করুন। বিক্রি শুরু হলে লাভ-ক্ষতি আসল বিক্রির টাকায় হিসেব হবে।</p>
+          <button type="submit" class="btn btn--secondary" data-i18n="sales.expect.save">সেভ করুন</button>
+        </form>
+      </section>
+
+      <div id="salesStats" class="stat-row"></div>
+
+      <section class="panel" aria-labelledby="salesListTitle">
+        <h3 id="salesListTitle" data-i18n="sales.list.title">বিক্রির তালিকা</h3>
+        <div class="panel-actions">
+          <button type="button" class="btn btn--primary" data-action="sale-add" data-i18n="sales.add">বিক্রি যোগ করুন</button>
+        </div>
+        <div id="salesList" class="ledger"></div>
+      </section>
+    </section>
+
+    <!-- TAB: REPORT -->
+    <section id="view-report" class="view" role="tabpanel" aria-labelledby="tab-report" hidden>
+      <h2 class="view-title" data-i18n="report.title">রিপোর্ট</h2>
+
+      <label class="picker">
+        <span class="picker__label" data-i18n="report.plotPicker">কোন প্লটের রিপোর্ট?</span>
+        <select id="pickerReport" class="input select" data-action="picker-change"></select>
+      </label>
+
+      <section class="panel" aria-labelledby="summaryTitle">
+        <h3 id="summaryTitle" data-i18n="report.summary.title">মৌসুমের হিসেব</h3>
+        <div id="reportSummary"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="whatIfTitle">
+        <h3 id="whatIfTitle" data-i18n="report.whatIf.title">যদি-তাহলে কল্পনার হিসাব</h3>
+        <p class="panel-hint" data-i18n="report.whatIf.basisNote">এই হিসাব প্রত্যাশিত ফলন-দামের ধারণার উপরে চলে — বাস্তব বিক্রির নয়।</p>
+        <div id="whatIfPanel"></div>
+        <h4 class="sub-title" data-i18n="report.grid.title">লাভ-ক্ষতির ছক (ফলন × দাম)</h4>
+        <p class="panel-hint" data-i18n="report.grid.hint">প্রতি ঘরে ওই ফলন-দামে নিট লাভ (+) বা ক্ষতি (−) — টাকায়।</p>
+        <div id="wiGrid"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="compareTitle">
+        <h3 id="compareTitle" data-i18n="report.compare.title">দুই প্লট / মৌসুমের তুলনা</h3>
+        <div id="comparePanel"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="toolsTitle">
+        <h3 id="toolsTitle" data-i18n="report.tools.title">ডাটা ও টুল</h3>
+        <div class="tool-grid">
+          <button type="button" class="btn btn--secondary" data-action="print" data-i18n="report.print">রিপোর্ট প্রিন্ট / PDF সেভ</button>
+          <button type="button" class="btn btn--secondary" data-action="export" data-i18n="report.export">JSON ব্যাকআপ নামান</button>
+          <button type="button" class="btn btn--secondary" data-action="import" data-i18n="report.import">JSON ফিরিয়ে আনুন</button>
+          <button type="button" class="btn btn--danger" data-action="reset" data-i18n="report.reset">নমুনা ডাটায় ফিরে যান</button>
+        </div>
+        <a class="tool-link" href="tests.html" data-i18n="report.testsLink">হিসাব পরীক্ষা (tests.html)</a>
+        <p class="disclaimer" data-i18n="footer.disclaimer">সারের পরিমাণ ও খরচের ধারণা নির্দেশক — আপনার এলাকার ডিএই / কৃষি কর্মকর্তার সঙ্গে যাচাই করে নিন।</p>
+      </section>
+    </section>
+  </main>
+
+  <ul id="toasts" class="toasts" aria-live="polite"></ul>
+
+  <footer class="app-footer">
+    <p data-i18n="footer.disclaimer">সারের পরিমাণ ও খরচের ধারণা নির্দেশক — আপনার এলাকার ডিএই / কৃষি কর্মকর্তার সঙ্গে যাচাই করে নিন।</p>
+    <p class="app-footer__meta" data-i18n="footer.offline">ইন্টারনেট ছাড়াও চলবে · ডাটা আপনার ফোনেই থাকে</p>
+  </footer>
+
+  <nav class="app-nav" role="tablist" aria-label="প্রধান নেভিগেশন">
+    <button type="button" class="tab" id="tab-plots" role="tab" aria-selected="true" aria-controls="view-plots" data-action="tab" data-tab="plots">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <rect x="3" y="6" width="18" height="15" rx="1.5"/><path d="M3 11h18M9 6v15M15 6v15"/>
+      </svg>
+      <span data-i18n="nav.plots">প্লট</span>
+    </button>
+    <button type="button" class="tab" id="tab-expenses" role="tab" aria-selected="false" aria-controls="view-expenses" data-action="tab" data-tab="expenses">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+        <rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>
+      </svg>
+      <span data-i18n="nav.expenses">খরচ</span>
+    </button>
+    <button type="button" class="tab" id="tab-sales" role="tab" aria-selected="false" aria-controls="view-sales" data-action="tab" data-tab="sales">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5"/><path d="M12 7.2v9.6M8.8 9.5h6.4M8.8 14.5h6.4"/>
+      </svg>
+      <span data-i18n="nav.sales">ফসল বিক্রি</span>
+    </button>
+    <button type="button" class="tab" id="tab-report" role="tab" aria-selected="false" aria-controls="view-report" data-action="tab" data-tab="report">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>
+      </svg>
+      <span data-i18n="nav.report">রিপোর্ট</span>
+    </button>
+  </nav>
+
+  <!-- ======== DIALOGS ======== -->
+
+  <dialog id="dlg-settings" class="dlg" aria-labelledby="settingsDialogTitle">
+    <form id="settingsForm" novalidate>
+      <h3 id="settingsDialogTitle" data-i18n="settings.title">সেটিংস</h3>
+      <label class="field">
+        <span class="field__label" data-i18n="settings.theme">Theme</span>
+        <select id="setTheme" class="input">
+          <option value="system" data-i18n="settings.theme.system">Follow device</option>
+          <option value="light"  data-i18n="settings.theme.light">Light</option>
+          <option value="dark"   data-i18n="settings.theme.dark">Dark</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field__label" data-i18n="settings.bigha">১ বিঘা = কত শতক?</span>
+        <input id="setBigha" class="input" type="text" inputmode="decimal" value="৩৩" autocomplete="off">
+        <span class="field__hint" data-i18n="settings.bigha.hint">এলাকাভেদে কম-বেশি হয় (সাধারণত ৩৩)। এখানে বদলালে সব হিসাব সেই মাপে চলবে।</span>
+      </label>
+      <fieldset class="fieldset">
+        <legend data-i18n="settings.fertPrices">সারের দাম (৳/কেজি)</legend>
+        <div class="fert-prices">
+          <label class="field field--sm"><span class="field__label" data-i18n="fert.urea">ইউরিয়া</span><input id="setFU" class="input" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label class="field field--sm"><span class="field__label" data-i18n="fert.tsp">টিএসপি</span><input id="setFT" class="input" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label class="field field--sm"><span class="field__label" data-i18n="fert.mop">এমওপি</span><input id="setFM" class="input" type="text" inputmode="decimal" autocomplete="off"></label>
+        </div>
+      </fieldset>
+      <p class="about" data-i18n="settings.about">ফসল খাতা — কৃষকের মৌসুমের খরচ, ফলন আর লাভ-ক্ষতির হিসাব। ইন্টারনেট ছাড়াই চলে, ডাটা ফোনেই থাকে।</p>
+      <p id="storageWarn" class="disclaimer" hidden data-i18n="toast.storage">ব্রাউজারে সেভ করা যাচ্ছে না — ডাটা শুধু এই খোলা পাতায় থাকবে।</p>
+      <div class="dlg-actions">
+        <button type="button" class="btn btn--ghost" data-action="dlg-close" data-i18n="common.close">বন্ধ করুন</button>
+        <button type="submit" class="btn btn--primary" data-i18n="common.save">সেভ করুন</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-plot" class="dlg" aria-labelledby="plotDialogTitle">
+    <form id="plotForm" novalidate>
+      <h3 id="plotDialogTitle" data-i18n="plotForm.title.new">নতুন প্লট</h3>
+      <label class="field">
+        <span class="field__label" data-i18n="plotForm.name">প্লটের নাম</span>
+        <input id="pfName" class="input" type="text" autocomplete="off" data-i18n-placeholder="plotForm.name.ph" placeholder="যেমন: উত্তর মাঠ">
+      </label>
+      <div class="form-grid">
+        <label class="field">
+          <span class="field__label" data-i18n="plotForm.season">মৌসুম</span>
+          <select id="pfSeason" class="input select"></select>
+        </label>
+        <label class="field">
+          <span class="field__label" data-i18n="plotForm.year">সাল</span>
+          <input id="pfYear" class="input" type="text" inputmode="numeric" autocomplete="off" data-i18n-placeholder="plotForm.year.ph" placeholder="যেমন: ২০২৬">
+        </label>
+      </div>
+      <div class="form-grid">
+        <label class="field">
+          <span class="field__label" data-i18n="plotForm.area">জমির পরিমাণ</span>
+          <input id="pfArea" class="input" type="text" inputmode="decimal" autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="field__label" data-i18n="plotForm.unit">একক</span>
+          <select id="pfUnit" class="input select"></select>
+        </label>
+      </div>
+      <label class="field">
+        <span class="field__label" data-i18n="plotForm.template">ফসলের টেমপ্লেট</span>
+        <select id="pfTemplate" class="input select"></select>
+        <span class="field__hint" data-i18n="plotForm.templateHint">টেমপ্লেটের বাজেট-ফলন-দাম নির্দেশক মাত্র — পরে নিজের মতো বদলে নিতে পারবেন।</span>
+      </label>
+      <div class="form-grid">
+        <label class="field">
+          <span class="field__label" data-i18n="plotForm.yield">প্রতি বিঘায় প্রত্যাশিত ফলন (কেজি)</span>
+          <input id="pfYield" class="input" type="text" inputmode="decimal" autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="field__label" data-i18n="plotForm.price">প্রত্যাশিত দাম (৳/কেজি)</span>
+          <input id="pfPrice" class="input" type="text" inputmode="decimal" autocomplete="off">
+        </label>
+      </div>
+      <div class="dlg-actions">
+        <button type="button" class="btn btn--ghost" data-action="dlg-close" data-i18n="common.cancel">বাতিল</button>
+        <button type="submit" class="btn btn--primary" data-i18n="common.save">সেভ করুন</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-expense" class="dlg" aria-labelledby="expDialogTitle">
+    <form id="expenseForm" novalidate>
+      <h3 id="expDialogTitle" data-i18n="exp.form.title">নতুন খরচ</h3>
+      <label class="field">
+        <span class="field__label" data-i18n="exp.form.date">তারিখ</span>
+        <input id="efDate" class="input" type="date" required>
+      </label>
+      <label class="field">
+        <span class="field__label" data-i18n="exp.form.category">খাত</span>
+        <select id="efCat" class="input select"></select>
+      </label>
+      <label class="field">
+        <span class="field__label" data-i18n="exp.form.note">বিবরণ</span>
+        <input id="efNote" class="input" type="text" autocomplete="off" data-i18n-placeholder="exp.form.note.ph" placeholder="যেমন: ইউরিয়া ৫০ কেজি কেনা">
+      </label>
+      <label class="field">
+        <span class="field__label" data-i18n="exp.form.amount">টাকা</span>
+        <input id="efAmount" class="input" type="text" inputmode="decimal" autocomplete="off" data-i18n-placeholder="exp.form.amount.ph" placeholder="যেমন: ১২৫০">
+      </label>
+      <div class="dlg-actions">
+        <button type="button" class="btn btn--ghost" data-action="dlg-close" data-i18n="common.cancel">বাতিল</button>
+        <button type="submit" class="btn btn--primary" data-i18n="common.save">সেভ করুন</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-sale" class="dlg" aria-labelledby="saleDialogTitle">
+    <form id="saleForm" novalidate>
+      <h3 id="saleDialogTitle" data-i18n="sales.form.title">নতুন বিক্রি</h3>
+      <label class="field">
+        <span class="field__label" data-i18n="sales.form.date">তারিখ</span>
+        <input id="sfDate" class="input" type="date" required>
+      </label>
+      <div class="form-grid">
+        <label class="field">
+          <span class="field__label" data-i18n="sales.form.kg">কত কেজি?</span>
+          <input id="sfKg" class="input" type="text" inputmode="decimal" autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="field__label" data-i18n="sales.form.price">দাম (৳/কেজি)</span>
+          <input id="sfPrice" class="input" type="text" inputmode="decimal" autocomplete="off">
+        </label>
+      </div>
+      <label class="field">
+        <span class="field__label" data-i18n="sales.form.buyer">ক্রেতা / বাজার</span>
+        <input id="sfBuyer" class="input" type="text" autocomplete="off" data-i18n-placeholder="sales.form.buyer.ph" placeholder="যেমন: পাইকার, কাচারি বাজার">
+      </label>
+      <div class="dlg-actions">
+        <button type="button" class="btn btn--ghost" data-action="dlg-close" data-i18n="common.cancel">বাতিল</button>
+        <button type="submit" class="btn btn--primary" data-i18n="common.save">সেভ করুন</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-credit" class="dlg" aria-labelledby="creditDialogTitle">
+    <form id="creditForm" novalidate>
+      <h3 id="creditDialogTitle" data-i18n="credit.form.title">নতুন দাদন / ধার</h3>
+      <label class="field">
+        <span class="field__label" data-i18n="credit.form.lender">কার কাছ থেকে ধার</span>
+        <input id="cfLender" class="input" type="text" autocomplete="off" data-i18n-placeholder="credit.form.lender.ph" placeholder="যেমন: ইনপুট বিক্রেতা, দাদনদার">
+      </label>
+      <div class="form-grid">
+        <label class="field">
+          <span class="field__label" data-i18n="credit.form.amount">কত টাকা ধার</span>
+          <input id="cfAmount" class="input" type="text" inputmode="decimal" autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="field__label" data-i18n="credit.form.rate">সুদের হার (বছরে, %)</span>
+          <input id="cfRate" class="input" type="text" inputmode="decimal" autocomplete="off">
+        </label>
+      </div>
+      <div class="form-grid">
+        <label class="field">
+          <span class="field__label" data-i18n="credit.form.start">কবে নিয়েছেন</span>
+          <input id="cfStart" class="input" type="date">
+        </label>
+        <label class="field">
+          <span class="field__label" data-i18n="credit.form.due">কবে শোধ করতে হবে</span>
+          <input id="cfDue" class="input" type="date">
+        </label>
+      </div>
+      <label class="field">
+        <span class="field__label" data-i18n="credit.form.repaid">এখন পর্যন্ত ফেরত দিয়েছেন</span>
+        <input id="cfRepaid" class="input" type="text" inputmode="decimal" autocomplete="off">
+      </label>
+      <div class="dlg-actions">
+        <button type="button" class="btn btn--ghost" data-action="dlg-close" data-i18n="common.cancel">বাতিল</button>
+        <button type="submit" class="btn btn--primary" data-i18n="common.save">সেভ করুন</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-confirm" class="dlg dlg--confirm" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle">নিশ্চিত?</h3>
+    <p id="confirmMsg"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn--ghost" data-action="dlg-close" data-i18n="common.no">না</button>
+      <button type="button" class="btn btn--danger" id="confirmYes" data-action="confirm-yes" data-i18n="common.confirm">নিশ্চিত করুন</button>
+    </div>
+  </dialog>
+
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+
+  <div id="printSheet" class="print-sheet" aria-hidden="true"></div>
+
+  <script src="i18n.js"></script>
+  <script src="calc.js"></script>
+  <script src="data/templates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

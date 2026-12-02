@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="FasalLedger icon">
+  <rect width="512" height="512" rx="96" fill="#2E6B3C"/>
+  <g stroke="#E9C46A" stroke-width="18" stroke-linecap="round" fill="none">
+    <path d="M176 396V196"/>
+    <path d="M256 396V150"/>
+    <path d="M336 396V196"/>
+  </g>
+  <g fill="#E9C46A">
+    <circle cx="176" cy="118" r="22"/><circle cx="146" cy="158" r="19"/><circle cx="206" cy="158" r="19"/>
+    <circle cx="256" cy="96" r="24"/><circle cx="224" cy="140" r="21"/><circle cx="288" cy="140" r="21"/>
+    <circle cx="336" cy="118" r="22"/><circle cx="306" cy="158" r="19"/><circle cx="366" cy="158" r="19"/>
+  </g>
+  <rect x="64" y="404" width="384" height="54" rx="27" fill="#6E4F30"/>
+</svg>
